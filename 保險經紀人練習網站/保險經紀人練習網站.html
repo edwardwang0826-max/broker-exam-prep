@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- iPhone/iPad Safari 加入主畫面最佳化 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="保經考照">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>保險經紀人考照 | 專技普考互動衝刺平台</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 3D 翻面記憶卡 */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        /* 隱藏捲軸 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* 動畫效果 */
+        .fade-in { animation: fadeIn 0.28s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popBounce {
+            0% { transform: scale(0.85); opacity: 0; }
+            50% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-bounce { animation: popBounce 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake { animation: shake 0.3s ease-in-out; }
+        /* 安全區域適配 (iPhone 瀏海/Home bar) */
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
+
+    <!-- 頂部手機版導覽列 (含音效與番茄鐘開關) -->
+    <header class="md:hidden bg-brand-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow-md">
+        <div class="flex items-center space-x-2.5" onclick="switchTab('dashboard')">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center shadow">
+                <i class="fa-solid fa-shield-halved text-white text-sm"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-base leading-tight">保險經紀人考照</h1>
+                <p class="text-[10px] text-blue-200">純前端離線衝刺版</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- 音效切換按鈕 -->
+            <button onclick="toggleSound()" class="sound-toggle-btn p-2 rounded-lg bg-brand-800/80 hover:bg-brand-700 text-blue-100 transition-colors" title="音效開關">
+                <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <!-- 番茄鐘快捷按鈕 -->
+            <button onclick="togglePomodoroPanel()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/90 hover:bg-amber-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-clock"></i>
+                <span class="pomo-mini-time font-mono">25:00</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 桌機版左側邊欄 -->
+    <aside class="hidden md:flex sticky top-0 left-0 h-screen w-64 bg-brand-900 text-white flex-col justify-between shadow-xl shrink-0 z-30">
+        <div>
+            <div class="p-5 border-b border-brand-800/80 flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-brand-600 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-wide leading-tight">保險經紀人</h1>
+                    <p class="text-xs text-blue-200 font-medium">專技普考衝刺平台</p>
+                </div>
+            </div>
+
+            <nav class="p-3 space-y-1.5 mt-2">
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm">
+                    <i class="fa-solid fa-house w-5 text-center"></i>
+                    <span>學習總覽</span>
+                </button>
+                <button onclick="switchTab('combo')" data-tab="combo" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70">
+                    <i class="fa-solid fa-bolt w-5 text-center text-amber-300"></i>
+                    <span>混合衝刺模式</span>
+                    <span class="ml-auto text-[10px] bg-amber-400/20 text-amber-200 px-1.5 py-0.5 rounded font-bold">推薦</span>
+                </button>
+                <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70">
+                    <i class="fa-solid fa-list-check w-5 text-center"></i>
+                    <span>題庫練習</span>
+                    <span id="sidebar-wrong-badge" class="ml-auto bg-rose-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full hidden">0</span>
+                </button>
+                <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70">
+                    <i class="fa-solid fa-layer-group w-5 text-center"></i>
+                    <span>法規記憶卡</span>
+                </button>
+                <button onclick="switchTab('essay')" data-tab="essay" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70">
+                    <i class="fa-solid fa-pen-nib w-5 text-center"></i>
+                    <span>申論架構庫</span>
+                </button>
+                <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70">
+                    <i class="fa-solid fa-chart-simple w-5 text-center"></i>
+                    <span>進度與設定</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- 桌機版底部工具列：音效與番茄鐘 -->
+        <div class="p-4 border-t border-brand-800/80 bg-brand-900/60 space-y-2.5">
+            <button onclick="togglePomodoroPanel()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/90 hover:bg-amber-500 text-white text-xs font-bold flex items-center justify-between shadow-sm transition-colors">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-clock"></i> 番茄鐘專注</span>
+                <span class="pomo-mini-time font-mono text-sm">25:00</span>
+            </button>
+            <button onclick="toggleSound()" class="sound-toggle-btn-desktop w-full py-2 px-3 rounded-xl bg-brand-800/70 hover:bg-brand-800 text-blue-100 text-xs font-medium flex items-center justify-between transition-colors">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-volume-high sound-icon"></i> 互動音效</span>
+                <span class="sound-status-text text-emerald-300 font-bold">已開啟</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- 懸浮番茄鐘面板 -->
+    <div id="pomodoro-panel" class="fixed top-16 md:top-5 right-4 z-50 w-72 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 hidden fade-in">
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-tomato text-rose-500"></i> 番茄鐘專注計時
+            </h3>
+            <button onclick="togglePomodoroPanel()" class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="text-center py-4">
+            <div class="flex justify-center gap-1.5 mb-3">
+                <button onclick="setPomodoroMode(25)" class="pomo-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white" data-min="25">25分專注</button>
+                <button onclick="setPomodoroMode(15)" class="pomo-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600" data-min="15">15分衝刺</button>
+                <button onclick="setPomodoroMode(5)" class="pomo-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600" data-min="5">5分休息</button>
+            </div>
+            <div id="pomo-display" class="text-4xl font-black font-mono text-slate-800 tracking-wider my-2">25:00</div>
+            <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden mt-2 mb-4">
+                <div id="pomo-progress" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
+            </div>
+            <div class="flex items-center justify-center gap-2">
+                <button id="pomo-start-btn" onclick="togglePomodoroTimer()" class="flex-1 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition-colors">
+                    <i class="fa-solid fa-play mr-1"></i> 開始
+                </button>
+                <button onclick="resetPomodoroTimer()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium transition-colors" title="重設">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 連擊慶祝 Toast -->
+    <div id="streak-toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none hidden">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-2.5 rounded-full shadow-xl font-black text-sm flex items-center gap-2 pop-bounce border-2 border-white/40">
+            <i class="fa-solid fa-fire text-yellow-200 text-lg"></i>
+            <span id="streak-toast-text">太神啦！連對 3 題！</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full">
+
+        <!-- 1. 首頁：學習總覽 & 只看錯題與弱科 -->
+        <section id="tab-dashboard" class="tab-content fade-in space-y-5">
+            <!-- 頂部狀態統計條 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-fire text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500">今日連擊 Streak</p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800 leading-tight"><span id="dash-streak">0</span> <span class="text-xs font-medium text-slate-400">題</span></p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-check-double text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500">累積總答題數</p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800 leading-tight"><span id="dash-total-answered">0</span> <span class="text-xs font-medium text-slate-400">題</span></p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bullseye text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500">整體正確率</p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800 leading-tight"><span id="dash-accuracy">0</span><span class="text-sm font-bold text-slate-400">%</span></p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-book-medical text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold text-slate-500">待複習錯題本</p>
+                        <p class="text-xl sm:text-2xl font-black text-rose-600 leading-tight"><span id="dash-wrong-count">0</span> <span class="text-xs font-medium text-slate-400">題</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 今日混合衝刺模式入口 (3階段進度條) -->
+            <div class="bg-gradient-to-br from-brand-800 via-brand-700 to-blue-600 rounded-3xl p-6 text-white shadow-lg relative overflow-hidden">
+                <div class="absolute -right-8 -bottom-8 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-bolt text-[160px]"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-bold mb-2">
+                                <i class="fa-solid fa-bolt"></i> 專治作題想睡覺・黃金 15 分鐘
+                            </span>
+                            <h2 class="text-2xl font-black tracking-tight">今日混合衝刺模式 (Combo)</h2>
+                            <p class="text-blue-100 text-xs sm:text-sm mt-1">翻牌暖身 → 限時刷題 → 申論列架構，節奏明快不枯燥！</p>
+                        </div>
+                        <button onclick="startComboMode()" class="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-sm shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-play"></i> 立即開始衝刺
+                        </button>
+                    </div>
+                    <!-- 3 階段進度條 -->
+                    <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-4 border-t border-white/15">
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <div class="text-[11px] text-blue-200 font-medium">階段 1</div>
+                            <div class="text-xs sm:text-sm font-bold mt-0.5"><i class="fa-solid fa-layer-group mr-1 text-amber-300"></i>5 分鐘翻牌</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <div class="text-[11px] text-blue-200 font-medium">階段 2</div>
+                            <div class="text-xs sm:text-sm font-bold mt-0.5"><i class="fa-solid fa-stopwatch mr-1 text-amber-300"></i>10 題限時選擇</div>
+                        </div>
+                        <div class="bg-white/10 rounded-xl p-2.5 text-center">
+                            <div class="text-[11px] text-blue-200 font-medium">階段 3</div>
+                            <div class="text-xs sm:text-sm font-bold mt-0.5"><i class="fa-solid fa-pen-nib mr-1 text-amber-300"></i>1 題申論列架構</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 弱科與錯題本釘選區 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 錯題本捷徑卡片 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-rose-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-thumbtack"></i> 錯題本釘選
+                            </span>
+                            <span id="pin-wrong-badge" class="text-xs font-bold text-rose-600">0 題待消滅</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-800">只看錯題，減少無效重複</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">答錯的題目會自動收集至此。只要重新答對一次，系統就會自動將它從錯題本移出！</p>
+                    </div>
+                    <button onclick="goToQuizFilter('WRONG')" class="mt-4 w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> 一鍵只刷錯題
+                    </button>
+                </div>
+
+                <!-- 弱科捷徑卡片 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-amber-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i> 弱科警示
+                            </span>
+                            <span id="pin-weak-rate" class="text-xs font-bold text-amber-600">尚無作答紀錄</span>
+                        </div>
+                        <h3 id="pin-weak-title" class="text-lg font-bold text-slate-800">先完成幾題找出你的弱科</h3>
+                        <p id="pin-weak-desc" class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">系統會自動統計四大章節錯誤率，把你最常錯的科目釘選在這裡方便重點突破。</p>
+                    </div>
+                    <button id="pin-weak-btn" onclick="goToWeakestSubject()" class="mt-4 w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-crosshairs"></i> 專攻弱科
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 混合衝刺模式 (Combo Mode) -->
+        <section id="tab-combo" class="tab-content hidden fade-in space-y-5">
+            <!-- 頂部進度導航 -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 text-xs font-black"><i class="fa-solid fa-bolt mr-1"></i>混合衝刺</span>
+                        <span id="combo-stage-label" class="text-sm font-bold text-slate-800">階段 1 / 3：法條關鍵字翻牌</span>
+                    </div>
+                    <button onclick="switchTab('dashboard')" class="text-xs text-slate-400 hover:text-slate-600 font-medium">結束返回</button>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div id="combo-step-1" class="h-2 rounded-full bg-brand-600 transition-all"></div>
+                    <div id="combo-step-2" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+                    <div id="combo-step-3" class="h-2 rounded-full bg-slate-200 transition-all"></div>
+                </div>
+            </div>
+
+            <!-- 階段一：5 分鐘法條翻牌 -->
+            <div id="combo-view-1" class="space-y-4">
+                <div class="flex items-center justify-between bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-700">
+                        <i class="fa-solid fa-stopwatch text-brand-600"></i>
+                        <span>翻牌暖身倒數：</span>
+                        <span id="combo-s1-timer" class="font-mono text-brand-600">05:00</span>
+                    </div>
+                    <button onclick="enterComboStage(2)" class="px-3.5 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition-colors">
+                        提前進入下一關 <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                    <div id="combo-s1-bar" class="bg-brand-600 h-1.5 transition-all duration-1000" style="width: 100%"></div>
+                </div>
+
+                <!-- 翻牌卡片 -->
+                <div class="max-w-xl mx-auto">
+                    <div class="perspective-1000 w-full h-72 sm:h-80 cursor-pointer" onclick="flipComboCard()">
+                        <div id="combo-fc-inner" class="relative w-full h-full transform-style-3d">
+                            <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-md border border-slate-200 p-6 flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span id="combo-fc-tag" class="px-2.5 py-1 rounded-full bg-blue-50 text-brand-700 text-xs font-bold">保險法</span>
+                                    <span id="combo-fc-idx" class="text-xs font-bold text-slate-400">1 / 8</span>
+                                </div>
+                                <div class="text-center my-auto">
+                                    <h3 id="combo-fc-title" class="text-2xl font-black text-slate-800 mb-2">條號</h3>
+                                    <p id="combo-fc-sub" class="text-base text-slate-600 font-medium">關鍵字</p>
+                                </div>
+                                <p class="text-center text-xs text-slate-400"><i class="fa-solid fa-hand-pointer mr-1"></i>點擊翻面看白話口訣</p>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-800 to-brand-900 text-white rounded-3xl shadow-lg p-6 flex flex-col justify-between">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-key mr-1"></i>考點與記憶口訣</span>
+                                    <span id="combo-fc-back-title" class="text-xs text-blue-200"></span>
+                                </div>
+                                <div class="my-auto space-y-3">
+                                    <p id="combo-fc-desc" class="text-sm leading-relaxed text-blue-50"></p>
+                                    <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+                                        <p id="combo-fc-tip" class="text-sm font-bold text-amber-200"></p>
+                                    </div>
+                                </div>
+                                <p class="text-center text-xs text-blue-200/70">點擊翻回正面</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex items-center justify-center gap-3">
+                        <button onclick="markComboCard(false)" class="flex-1 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 font-bold text-sm hover:bg-amber-100 transition-colors">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> 再看一次
+                        </button>
+                        <button onclick="markComboCard(true)" class="flex-1 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700 shadow-sm transition-colors">
+                            <i class="fa-solid fa-check mr-1"></i> 熟記！下一張
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 階段二：10 題限時選擇題 -->
+            <div id="combo-view-2" class="hidden space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center gap-3 text-sm font-bold text-slate-700">
+                        <span>進度：<span id="combo-q-progress" class="text-brand-600">1 / 10</span></span>
+                        <span class="text-amber-500 flex items-center gap-1"><i class="fa-solid fa-fire"></i> <span id="combo-streak">0</span></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="combo-timer-mode" onchange="changeComboTimerMode()" class="text-xs bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 font-medium text-slate-700 focus:outline-none">
+                            <option value="perQ">每題 30 秒</option>
+                            <option value="total">整組 5 分鐘</option>
+                        </select>
+                        <span id="combo-s2-timer" class="font-mono text-sm font-black text-rose-600 w-12 text-right">30s</span>
+                    </div>
+                </div>
+                <!-- 視覺化限時作答條 -->
+                <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                    <div id="combo-s2-bar" class="bg-emerald-500 h-2.5 transition-all duration-300" style="width: 100%"></div>
+                </div>
+
+                <div id="combo-q-card" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                    <!-- JS 動態生成單題 -->
+                </div>
+            </div>
+
+            <!-- 階段三：1 題申論題「列架構」練習 -->
+            <div id="combo-view-3" class="hidden space-y-4">
+                <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold"><i class="fa-solid fa-pen-nib mr-1"></i>申論列架構（不用寫長文！）</span>
+                        <span id="combo-e-subject" class="text-xs font-bold text-slate-500">保險法規</span>
+                    </div>
+                    <h3 id="combo-e-title" class="text-lg font-bold text-slate-800"></h3>
+                    <p id="combo-e-prompt" class="text-sm text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200/70"></p>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">1. 核心爭點（這題在問什麼？）</label>
+                            <textarea id="combo-e-issue" rows="2" placeholder="例：要保人違反告知義務時，保險人行使解除權之要件與限制" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">2. 相關法條條號（寫得出條號就加分）</label>
+                            <input id="combo-e-law" type="text" placeholder="例：保險法第 64 條、第 25 條" class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">3. 結論 / 關鍵理由</label>
+                            <textarea id="combo-e-conclusion" rows="3" placeholder="條列寫下你的結論與關鍵判斷理由..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                        <button onclick="copyComboEssayToLine()" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-line text-lg"></i> 一鍵複製題目與作答（傳給老公改）
+                        </button>
+                        <button onclick="toggleComboEssayRef()" class="px-5 py-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-sm font-bold transition-colors">
+                            核對參考架構
+                        </button>
+                    </div>
+
+                    <div id="combo-e-ref-box" class="hidden p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 text-sm text-slate-700 whitespace-pre-line leading-relaxed fade-in"></div>
+                </div>
+                <div class="text-center">
+                    <button onclick="finishComboMode()" class="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-black text-sm shadow-lg transition-transform active:scale-95">
+                        <i class="fa-solid fa-trophy mr-1.5 text-amber-300"></i> 完成今日混合衝刺！
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 題庫練習 (Quiz) -->
+        <section id="tab-quiz" class="tab-content hidden fade-in space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">歷屆選擇題庫</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">共 16 題精選保經考題，作答即顯示解析並自動收錄錯題。</p>
+                </div>
+                <button onclick="shuffleQuiz()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50 shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-shuffle text-brand-600"></i> 隨機排序
+                </button>
+            </div>
+
+            <!-- 篩選按鈕 -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button onclick="filterQuiz('ALL')" data-filter="ALL" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm">全部題目</button>
+                <button onclick="filterQuiz('保險法規')" data-filter="保險法規" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600">保險法規</button>
+                <button onclick="filterQuiz('保險學')" data-filter="保險學" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600">保險學</button>
+                <button onclick="filterQuiz('風險管理')" data-filter="風險管理" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600">風險管理</button>
+                <button onclick="filterQuiz('實務與倫理')" data-filter="實務與倫理" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600">實務與倫理</button>
+                <button onclick="filterQuiz('WRONG')" data-filter="WRONG" class="quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-600">
+                    <i class="fa-solid fa-book-medical mr-1"></i>只看錯題 (<span id="quiz-wrong-cnt">0</span>)
+                </button>
+            </div>
+
+            <div id="quiz-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 4. 法規記憶卡 (Flashcards) -->
+        <section id="tab-flashcards" class="tab-content hidden fade-in space-y-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">法規記憶卡</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">點擊卡片翻面看條文詳解與白話口訣。</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-brand-600 shadow-sm">
+                    已熟記 <span id="fc-mastered-count">0</span> / 8
+                </span>
+            </div>
+
+            <div class="max-w-xl mx-auto">
+                <div class="perspective-1000 w-full h-80 cursor-pointer" onclick="flipMainCard()">
+                    <div id="fc-main-inner" class="relative w-full h-full transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl shadow-md border border-slate-200 p-7 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span id="fc-main-tag" class="px-3 py-1 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">保險法</span>
+                                <span id="fc-main-status" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">待學習</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 id="fc-main-title" class="text-2xl sm:text-3xl font-black text-slate-800 mb-2"></h3>
+                                <p id="fc-main-sub" class="text-base text-slate-600 font-medium"></p>
+                            </div>
+                            <p class="text-center text-xs text-slate-400"><i class="fa-solid fa-hand-pointer mr-1"></i>點擊翻面查看詳解</p>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-brand-800 to-brand-900 text-white rounded-3xl shadow-lg p-7 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-key mr-1"></i>詳解與口訣</span>
+                                <span id="fc-main-back-title" class="text-xs text-blue-200"></span>
+                            </div>
+                            <div class="my-auto space-y-3 overflow-y-auto">
+                                <p id="fc-main-desc" class="text-sm leading-relaxed text-blue-50"></p>
+                                <div class="bg-white/10 rounded-xl p-3 border border-white/15">
+                                    <p id="fc-main-tip" class="text-sm font-bold text-amber-200"></p>
+                                </div>
+                            </div>
+                            <p class="text-center text-xs text-blue-200/70">點擊翻回正面</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between gap-2">
+                    <button onclick="moveMainCard(-1)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold shadow-sm"><i class="fa-solid fa-chevron-left"></i></button>
+                    <div class="flex gap-2 flex-1 justify-center">
+                        <button onclick="markMainCard(false)" class="flex-1 max-w-[140px] py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-sm font-bold">再看一次</button>
+                        <button onclick="markMainCard(true)" class="flex-1 max-w-[140px] py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold shadow-sm">已熟記</button>
+                    </div>
+                    <button onclick="moveMainCard(1)" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold shadow-sm"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+
+                <div id="fc-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6"></div>
+            </div>
+        </section>
+
+        <!-- 5. 申論架構庫 (Essay Outlines) -->
+        <section id="tab-essay" class="tab-content hidden fade-in space-y-5">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">申論架構庫</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">只練「爭點、條號、結論」三大架構，寫完一鍵複製貼到 LINE 請家人幫忙用 AI 批改！</p>
+            </div>
+            <div id="essay-library-list" class="space-y-4"></div>
+        </section>
+
+        <!-- 6. 進度與設定 (Settings) -->
+        <section id="tab-settings" class="tab-content hidden fade-in space-y-5">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800">進度與設定</h2>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">檢視各章節掌握度，或備份您的學習紀錄。</p>
+            </div>
+
+            <!-- 各科正確率長條圖 -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-chart-bar text-brand-600"></i> 各科正確率統計</h3>
+                <div id="subject-bars" class="space-y-3.5"></div>
+            </div>
+
+            <!-- 備份與重置 -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-4">
+                <h3 class="font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-database text-brand-600"></i> 資料備份與管理</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">所有紀錄皆自動儲存於瀏覽器本機（`localStorage`）。換手機或清除 Safari 快取前，建議先匯出 JSON 備份。</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="exportBackupJSON()" class="py-3 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> 匯出進度 (JSON)
+                    </button>
+                    <label class="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-upload"></i> 匯入備份檔
+                        <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+                <div class="pt-3 border-t border-slate-100">
+                    <button onclick="confirmResetAll()" class="w-full py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-trash-can"></i> 清除並重置所有學習紀錄
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 手機版底部導覽列 -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-2 pt-2 pb-safe flex justify-around items-center z-40 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-brand-600">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] font-bold">總覽</span>
+        </button>
+        <button onclick="switchTab('combo')" data-tab="combo" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
+            <i class="fa-solid fa-bolt text-lg"></i>
+            <span class="text-[10px] font-medium">衝刺</span>
+        </button>
+        <button onclick="switchTab('quiz')" data-tab="quiz" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 relative">
+            <i class="fa-solid fa-list-check text-lg"></i>
+            <span class="text-[10px] font-medium">題庫</span>
+            <span id="m-wrong-dot" class="absolute top-0 right-2 w-2 h-2 rounded-full bg-rose-500 hidden"></span>
+        </button>
+        <button onclick="switchTab('flashcards')" data-tab="flashcards" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
+            <i class="fa-solid fa-layer-group text-lg"></i>
+            <span class="text-[10px] font-medium">記憶卡</span>
+        </button>
+        <button onclick="switchTab('essay')" data-tab="essay" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
+            <i class="fa-solid fa-pen-nib text-lg"></i>
+            <span class="text-[10px] font-medium">申論</span>
+        </button>
+        <button onclick="switchTab('settings')" data-tab="settings" class="m-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400">
+            <i class="fa-solid fa-chart-simple text-lg"></i>
+            <span class="text-[10px] font-medium">設定</span>
+        </button>
+    </nav>
+
+    <!-- 自訂提示與確認 Modal (絕不使用 alert/confirm) -->
+    <div id="custom-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl pop-bounce">
+            <h3 id="modal-title" class="text-lg font-bold text-slate-800 mb-2">提示</h3>
+            <p id="modal-msg" class="text-sm text-slate-600 mb-5 leading-relaxed whitespace-pre-line"></p>
+            <div class="flex justify-end gap-2">
+                <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">取消</button>
+                <button id="modal-ok" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 內建高品質題庫、記憶卡、申論架構庫
+        // ==========================================
+        const SUBJECTS = ['保險法規', '保險學', '風險管理', '實務與倫理'];
+
+        const quizBank = [
+            // 保險法規 (4題)
+            { id: 'L1', subject: '保險法規', question: '依保險法第 64 條規定，要保人違反告知義務時，保險人解除契約權自知有解除原因後，經過多久不行使而消滅？', options: ['十五日', '一個月', '六個月', '二年'], answer: 1, exp: '保險法第 64 條第 3 項：知有解除原因後「一個月」不行使而消滅；或訂約後經過「二年」，亦不得解除。' },
+            { id: 'L2', subject: '保險法規', question: '依保險法第 9 條，所謂「保險經紀人」係基於何者之利益，洽訂保險契約或提供相關服務？', options: ['保險人', '被保險人', '保險代理人', '主管機關'], answer: 1, exp: '保險法第 9 條：經紀人基於「被保險人」利益；代理人（第 8 條）則基於「保險人」利益。' },
+            { id: 'L3', subject: '保險法規', question: '人壽保險續期保險費到期未交付者，除契約另有訂定外，經催告到達後屆滿幾日仍不交付時，效力停止？', options: ['十五日', '三十日', '六十日', '九十日'], answer: 1, exp: '保險法第 116 條第 1 項：催告到達後屆滿「三十日」仍不交付時，契約效力停止（停效）。' },
+            { id: 'L4', subject: '保險法規', question: '保險經紀人應經主管機關許可，繳存保證金並投保哪兩種強制保險，始得領照執業？', options: ['公共意外險及僱主意外險', '專業責任保險及保證保險', '商業火災險及信用保險', '董監事責任險及誠實保證險'], answer: 1, exp: '保險法第 163 條：經紀人應投保「專業責任保險」及「保證保險」。' },
+            // 保險學 (4題)
+            { id: 'I1', subject: '保險學', question: '保險經營的核心數理基礎「大數法則（Law of Large Numbers）」主要機能為何？', options: ['完全消除危險機率', '使實際損失趨近預期損失，降低波動', '保證投資必然獲利', '提高每位要保人個別保費'], answer: 1, exp: '危險單位越多，實際損失經驗越趨近期望值，使保險費率得以合理釐訂。' },
+            { id: 'I2', subject: '保險學', question: '下列何種保險原則上「不適用」嚴格的損害填補原則？', options: ['商業火災保險', '汽車車體損失保險', '定額給付之人壽保險', '貨物運輸保險'], answer: 2, exp: '生命與身體價值難以金錢精確衡量，故定額給付人壽保險不適用損害填補與複保險分攤。' },
+            { id: 'I3', subject: '保險學', question: '數個原因連續發生造成損失時，用以判斷最有效、最具決定性原因的原則為何？', options: ['保險利益原則', '最大誠信原則', '主力近因原則', '代位求償原則'], answer: 2, exp: '主力近因（Proximate Cause）指因果鏈中最直接且具決定性的原因，而非單純時間上最後發生者。' },
+            { id: 'I4', subject: '保險學', question: '財產保險之保險金額「高於」保險標的實際價值，若無詐欺情事，契約效力如何？', options: ['不足額保險，全部無效', '超額保險，超過部分無效', '複保險，全部失效', '足額保險，依保額賠償'], answer: 1, exp: '依保險法第 76 條，無詐欺之超額保險，僅於保險標的價值限度內為有效。' },
+            // 風險管理 (4題)
+            { id: 'R1', subject: '風險管理', question: '在風險管理五個標準步驟中，何者是「第一步」且為後續決策的基礎？', options: ['風險衡量與評估', '風險辨識', '選擇處理對策', '執行與監控'], answer: 1, exp: '順序：風險辨識 → 風險衡量 → 選擇技術 → 執行決策 → 監控修正。' },
+            { id: 'R2', subject: '風險管理', question: '針對「低頻高幅（發生率低、損失極大）」之風險，最建議採取何種對策？', options: ['風險自留', '損失預防', '風險移轉（購買保險）', '忽略不理'], answer: 2, exp: '如火災、重度傷殘等低頻高幅風險，透過商業保險進行「風險移轉」最經濟有效。' },
+            { id: 'R3', subject: '風險管理', question: '廠房安裝自動灑水系統與防火門，減少火災後的損害程度，屬於哪種控制技術？', options: ['風險規避', '損失預防', '損失抑制', '風險自留'], answer: 2, exp: '損失預防降「頻率」；損失抑制降事故發生後的「幅度」。' },
+            { id: 'R4', subject: '風險管理', question: '下列關於「純粹風險」與「投機風險」之敘述，何者正確？', options: ['純粹風險有獲利可能', '商業保險原則上僅承保純粹風險', '買股票屬純粹風險', '投機風險一定可保'], answer: 1, exp: '純粹風險只有損失或無損失兩種結果，無獲利可能，符合商業保險承保條件。' },
+            // 實務與倫理 (4題)
+            { id: 'E1', subject: '實務與倫理', question: '服務業行銷 7P 在傳統 4P 基礎上新增了 3P，不包含下列何者？', options: ['人員（People）', '流程（Process）', '實體展現（Physical Evidence）', '利潤（Profit）'], answer: 3, exp: '保險行銷 7P 新增：人員、流程、實體展現。' },
+            { id: 'E2', subject: '實務與倫理', question: '因保險商品具有「無形性」，行銷上最應強調下列何種策略？', options: ['只打價格戰', '強化品牌信任、專業形象與實體化規劃書', '減少解釋保單條款', '放棄售後服務'], answer: 1, exp: '將無形服務透過專業顧問形象、保障建議書與理賠見證加以「有形化」。' },
+            { id: 'E3', subject: '實務與倫理', question: '依保險經紀人管理規則，經紀人執行業務時應對被保險人負何種義務？', options: ['保證獲利義務', '善良管理人注意義務及忠實義務', '絕對代位義務', '代墊保費義務'], answer: 1, exp: '保險法第 163 條明定經紀人負善良管理人注意義務及忠實義務，並應以書面提供分析報告。' },
+            { id: 'E4', subject: '實務與倫理', question: '在客戶關係管理（CRM）中，「80/20 法則」對保險經紀人實務的啟示為何？', options: ['80% 保單會理賠', '約 80% 業績來自 20% 核心高價值客戶', '應把 80% 時間花在陌生開發', '80% 客戶首年會解約'], answer: 1, exp: '深耕既有核心客戶、提供定期保單健診與轉介紹，比單純陌生開發更具效益。' }
+        ];
+
+        const flashcardsBank = [
+            { id: 'FC1', tag: '保險法', title: '保險法第 14 條', sub: '財產保險之保險利益', desc: '要保人對於財產上之現有利益，或因財產上之現有利益而生之期待利益，有保險利益。', tip: '口訣：「現有 ＋ 期待」。防賭博與道德危險。' },
+            { id: 'FC2', tag: '保險法', title: '保險法第 16 條', sub: '人身保險之保險利益', desc: '一、本人或其家屬。二、生活費或教育費所仰給之人。三、債務人。四、為本人管理財產或利益之人。', tip: '口訣：「自家・仰・債・管」。' },
+            { id: 'FC3', tag: '保險法', title: '保險法第 35-38 條', sub: '複保險與通知義務', desc: '要保人對於同一保險利益、同一保險事故，與數保險人分別訂立數個保險契約。除另有約定外，應將他保險人名稱及保險金額通知各保險人。', tip: '重點：惡意複保險（故意不通知或意圖不當得利）契約無效！' },
+            { id: 'FC4', tag: '保險法', title: '保險法第 53 條', sub: '保險代位求償權', desc: '被保險人因保險事故對第三人有損害賠償請求權者，保險人得於給付賠償金額後，代位行使被保險人對第三人之請求權。', tip: '僅適用「財產保險」，不適用人壽與傷害保險。' },
+            { id: 'FC5', tag: '保險法', title: '保險法第 64 條', sub: '告知義務與除斥期間', desc: '訂約時要保人對於書面詢問應據實說明。違反且足以影響危險估計者，保險人得解除契約。解除權自知悉後 1 個月或訂約後 2 年消滅。', tip: '必背數字：書面詢問、知悉 1 個月、訂約 2 年。' },
+            { id: 'FC6', tag: '保險法', title: '保險法第 116 條', sub: '人壽保險停效與復效', desc: '催告到達後屆滿 30 日未繳費即停效。停效後 2 年內得申請復效；停效後 6 個月內清償保費與利息即恢復效力（免可保證明）。', tip: '時間軸：30 日停效 → 6 個月內無條件復效 → 2 年期限。' },
+            { id: 'FC7', tag: '保險法', title: '保險法第 8 / 9 條', sub: '代理人 vs 經紀人', desc: '代理人（§8）：基於「保險人」利益向保險人收費。經紀人（§9）：基於「被保險人」利益洽訂契約收佣金。', tip: '代理人站公司那邊；經紀人站保戶這邊！' },
+            { id: 'FC8', tag: '核心原則', title: '損害填補原則', sub: 'Principle of Indemnity', desc: '保險賠償以彌補實際損失為限，使被保險人恢復至事故發生前之經濟狀態，避免不當得利與道德危險。', tip: '適用財產險與實支實付醫療險；定額壽險不適用。' }
+        ];
+
+        const essayBank = [
+            {
+                id: 'ES1',
+                subject: '保險法規',
+                title: '保險經紀人與代理人之法律地位與責任差異',
+                prompt: '請依《保險法》比較「保險經紀人」與「保險代理人」之定義、代表利益立場及法律責任差異。',
+                ref: '【爭點】輔助人之立場區分與損害賠償責任歸屬。\n【法條】保險法第 8 條、第 9 條、第 163 條。\n【結論/理由】\n1. 代理人（§8）基於「保險人」利益，其過失由保險人負連帶/轉承責任。\n2. 經紀人（§9）基於「被保險人」利益，對被保險人負善良管理人注意義務及忠實義務（§163），若違反致受損須自負賠償責任，故應強制投保專業責任保險。'
+            },
+            {
+                id: 'ES2',
+                subject: '保險法規',
+                title: '違反告知義務之要件與除斥期間',
+                prompt: '試依《保險法》第 64 條說明要保人違反告知義務之要件、法律效果及保險人解除權之限制。',
+                ref: '【爭點】最大誠信原則下，據實說明義務違反之效果與期間限制。\n【法條】保險法第 64 條、第 25 條。\n【結論/理由】\n1. 要件：訂約時對「書面詢問」故意隱匿、過失遺漏或不實說明，且「足以變更或減少保險人對危險之估計」。\n2. 效果：保險人得解除契約（事故發生後亦同），已收保費不須返還（§25）。\n3. 限制：自知有解除原因後經過 1 個月不行使，或訂約後經過 2 年，解除權消滅。'
+            },
+            {
+                id: 'ES3',
+                subject: '保險法規',
+                title: '惡意複保險之構成要件與法律效果',
+                prompt: '何謂複保險？要保人未履行通知義務或意圖不當得利時，其法律效果為何？',
+                ref: '【爭點】複保險之定義及善意與惡意複保險之區別。\n【法條】保險法第 35 條、第 36 條、第 37 條、第 38 條。\n【結論/理由】\n1. 定義（§35）：同一保險利益、同一保險事故，與數保險人分別訂立數契約。\n2. 善意複保險（§38）：各保險人依保險金額比例負分擔責任，總額不得超過標的價值。\n3. 惡意複保險（§37）：故意不通知或意圖不當得利，契約「無效」。'
+            },
+            {
+                id: 'ES4',
+                subject: '風險管理',
+                title: '風險管理之標準步驟與處理對策選擇',
+                prompt: '請簡述風險管理五個步驟，並說明「高頻低幅」與「低頻高幅」風險應採取何種處理對策。',
+                ref: '【爭點】風險管理流程與風險矩陣決策。\n【法條/原則】風險控制 vs 風險理財。\n【結論/理由】\n1. 五步驟：辨識 → 衡量 → 選擇技術 → 執行 → 監控修正。\n2. 高頻低幅：採「損失預防」（降頻率）＋「風險自留」。\n3. 低頻高幅：採「風險移轉」（如購買商業保險）最經濟有效。'
+            }
+        ];
+
+        // ==========================================
+        // 2. 狀態管理 (localStorage)
+        // ==========================================
+        const STORAGE_KEY = 'ins_broker_pro_state_v2';
+        let state = {
+            soundOn: true,
+            streak: 0,
+            maxStreak: 0,
+            quizHistory: {},   // { [id]: { selected, correct } }
+            wrongIds: [],
+            fcStatus: {},      // { [id]: 'mastered' | 'review' }
+            essayDrafts: {},   // { [id]: { issue, law, conclusion } }
+            pomoMinutes: 25
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = { ...state, ...JSON.parse(raw) };
+            } catch (e) { console.warn(e); }
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+            updateAllStats();
+        }
+
+        // ==========================================
+        // 3. Web Audio API 合成音效 (零外部依賴)
+        // ==========================================
+        let audioCtx = null;
+        function getAudioCtx() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!state.soundOn) return;
+            try {
+                const ctx = getAudioCtx();
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now); osc.stop(now + 0.25);
+                } else if (type === 'streak' || type === 'complete') {
+                    const notes = [523.25, 659.25, 783.99, 1046.5];
+                    notes.forEach((freq, i) => {
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, now + i * 0.08);
+                        g.gain.setValueAtTime(0.12, now + i * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.22);
+                        o.connect(g); g.connect(ctx.destination);
+                        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.22);
+                    });
+                } else if (type === 'flip') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.06);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now); osc.stop(now + 0.07);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            saveState();
+            updateSoundUI();
+            if (state.soundOn) playSound('correct');
+        }
+
+        function updateSoundUI() {
+            const icons = document.querySelectorAll('.sound-toggle-btn i, .sound-icon');
+            icons.forEach(i => {
+                i.className = state.soundOn ? 'fa-solid fa-volume-high sound-icon' : 'fa-solid fa-volume-xmark sound-icon text-rose-300';
+            });
+            const statusText = document.querySelector('.sound-status-text');
+            if (statusText) {
+                statusText.textContent = state.soundOn ? '已開啟' : '已靜音';
+                statusText.className = state.soundOn ? 'sound-status-text text-emerald-300 font-bold' : 'sound-status-text text-rose-300 font-bold';
+            }
+        }
+
+        function triggerStreakToast(streak) {
+            if ([3, 5, 10, 15, 20].includes(streak)) {
+                playSound('streak');
+                const toast = document.getElementById('streak-toast');
+                document.getElementById('streak-toast-text').textContent = `🔥 太神啦！連續答對 ${streak} 題！`;
+                toast.classList.remove('hidden');
+                setTimeout(() => toast.classList.add('hidden'), 2400);
+            }
+        }
+
+        // ==========================================
+        // 4. 導覽切換
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.className = active
+                    ? 'nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm'
+                    : 'nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all text-blue-100 hover:bg-brand-800/70';
+            });
+            document.querySelectorAll('.m-nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tabId;
+                btn.className = active
+                    ? 'm-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-brand-600 font-bold relative'
+                    : 'm-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 font-medium relative';
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. 統計與弱科計算
+        // ==========================================
+        let currentWeakestSubject = '保險法規';
+
+        function updateAllStats() {
+            const keys = Object.keys(state.quizHistory);
+            const total = keys.length;
+            const correct = keys.filter(k => state.quizHistory[k].correct).length;
+            const acc = total > 0 ? Math.round((correct / total) * 100) : 0;
+            const wrongCnt = state.wrongIds.length;
+
+            document.getElementById('dash-streak').textContent = state.streak;
+            document.getElementById('dash-total-answered').textContent = total;
+            document.getElementById('dash-accuracy').textContent = acc;
+            document.getElementById('dash-wrong-count').textContent = wrongCnt;
+            document.getElementById('pin-wrong-badge').textContent = `${wrongCnt} 題待消滅`;
+            document.getElementById('quiz-wrong-cnt').textContent = wrongCnt;
+
+            const badge = document.getElementById('sidebar-wrong-badge');
+            const mDot = document.getElementById('m-wrong-dot');
+            if (wrongCnt > 0) {
+                badge.textContent = wrongCnt; badge.classList.remove('hidden');
+                mDot.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                mDot.classList.add('hidden');
+            }
+
+            // 計算各科錯誤率找出弱科
+            let worstSub = null;
+            let maxErrRate = -1;
+            const barsHtml = SUBJECTS.map(sub => {
+                const subQs = quizBank.filter(q => q.subject === sub);
+                let sTotal = 0, sCorrect = 0;
+                subQs.forEach(q => {
+                    if (state.quizHistory[q.id]) {
+                        sTotal++;
+                        if (state.quizHistory[q.id].correct) sCorrect++;
+                    }
+                });
+                const sAcc = sTotal > 0 ? Math.round((sCorrect / sTotal) * 100) : 0;
+                const sErr = sTotal > 0 ? 100 - sAcc : 0;
+                if (sTotal > 0 && sErr >= maxErrRate) {
+                    maxErrRate = sErr;
+                    worstSub = sub;
+                }
+                const color = sAcc >= 80 ? 'bg-emerald-500' : (sAcc >= 50 ? 'bg-amber-500' : 'bg-rose-500');
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                            <span>${sub}</span>
+                            <span>${sTotal > 0 ? `${sAcc}% (${sCorrect}/${sTotal})` : '尚未作答'}</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div class="${sTotal > 0 ? color : 'bg-slate-200'} h-2.5 rounded-full transition-all duration-500" style="width: ${sTotal > 0 ? Math.max(sAcc, 6) : 0}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('subject-bars').innerHTML = barsHtml;
+
+            if (worstSub && maxErrRate > 0) {
+                currentWeakestSubject = worstSub;
+                document.getElementById('pin-weak-title').textContent = `目前弱科：${worstSub}`;
+                document.getElementById('pin-weak-rate').textContent = `錯誤率 ${maxErrRate}%`;
+                document.getElementById('pin-weak-desc').textContent = `您在「${worstSub}」的失分比例最高，點擊下方按鈕立即進行針對性練習。`;
+            } else {
+                currentWeakestSubject = '保險法規';
+                document.getElementById('pin-weak-title').textContent = total > 0 ? '太棒了！目前沒有弱科' : '先完成幾題找出你的弱科';
+                document.getElementById('pin-weak-rate').textContent = total > 0 ? '全科 100%' : '尚無作答紀錄';
+            }
+
+            // 記憶卡熟記數
+            const fcMastered = Object.values(state.fcStatus).filter(v => v === 'mastered').length;
+            document.getElementById('fc-mastered-count').textContent = fcMastered;
+        }
+
+        function goToWeakestSubject() {
+            switchTab('quiz');
+            filterQuiz(currentWeakestSubject);
+        }
+
+        function goToQuizFilter(filter) {
+            switchTab('quiz');
+            filterQuiz(filter);
+        }
+
+        // ==========================================
+        // 6. 番茄鐘計時器 (Pomodoro)
+        // ==========================================
+        let pomoInterval = null;
+        let pomoTotalSec = 25 * 60;
+        let pomoRemainSec = 25 * 60;
+
+        function togglePomodoroPanel() {
+            document.getElementById('pomodoro-panel').classList.toggle('hidden');
+        }
+
+        function setPomodoroMode(min) {
+            clearInterval(pomoInterval); pomoInterval = null;
+            state.pomoMinutes = min;
+            pomoTotalSec = min * 60;
+            pomoRemainSec = pomoTotalSec;
+            document.querySelectorAll('.pomo-mode-btn').forEach(b => {
+                b.className = Number(b.dataset.min) === min
+                    ? 'pomo-mode-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white'
+                    : 'pomo-mode-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600';
+            });
+            document.getElementById('pomo-start-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> 開始';
+            updatePomodoroDisplay();
+            saveState();
+        }
+
+        function togglePomodoroTimer() {
+            const btn = document.getElementById('pomo-start-btn');
+            if (pomoInterval) {
+                clearInterval(pomoInterval); pomoInterval = null;
+                btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i> 繼續';
+            } else {
+                pomoInterval = setInterval(() => {
+                    pomoRemainSec--;
+                    if (pomoRemainSec <= 0) {
+                        clearInterval(pomoInterval); pomoInterval = null;
+                        pomoRemainSec = 0;
+                        playSound('complete');
+                        showModal('番茄鐘時間到！', '辛苦了！站起來喝口水、伸展一下吧。');
+                        btn.innerHTML = '<i class="fa-solid fa-play mr-1"></i> 開始';
+                    }
+                    updatePomodoroDisplay();
+                }, 1000);
+                btn.innerHTML = '<i class="fa-solid fa-pause mr-1"></i> 暫停';
+            }
+        }
+
+        function resetPomodoroTimer() {
+            clearInterval(pomoInterval); pomoInterval = null;
+            pomoRemainSec = pomoTotalSec;
+            document.getElementById('pomo-start-btn').innerHTML = '<i class="fa-solid fa-play mr-1"></i> 開始';
+            updatePomodoroDisplay();
+        }
+
+        function updatePomodoroDisplay() {
+            const m = String(Math.floor(pomoRemainSec / 60)).padStart(2, '0');
+            const s = String(pomoRemainSec % 60).padStart(2, '0');
+            const txt = `${m}:${s}`;
+            document.getElementById('pomo-display').textContent = txt;
+            document.querySelectorAll('.pomo-mini-time').forEach(el => el.textContent = txt);
+            const pct = (pomoRemainSec / pomoTotalSec) * 100;
+            document.getElementById('pomo-progress').style.width = `${pct}%`;
+        }
+
+        // ==========================================
+        // 7. 混合衝刺模式 (Combo Mode)
+        // ==========================================
+        let comboS1Interval = null, comboS1Sec = 300, comboCardIdx = 0, comboCardFlipped = false;
+        let comboS2Interval = null, comboS2Sec = 30, comboS2Max = 30, comboQIdx = 0, comboQs = [], comboStreak = 0, comboAnswered = false;
+        let comboEssay = null;
+
+        function startComboMode() {
+            switchTab('combo');
+            enterComboStage(1);
+        }
+
+        function clearComboTimers() {
+            clearInterval(comboS1Interval); comboS1Interval = null;
+            clearInterval(comboS2Interval); comboS2Interval = null;
+        }
+
+        function enterComboStage(stage) {
+            clearComboTimers();
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`combo-view-${i}`).classList.toggle('hidden', i !== stage);
+                document.getElementById(`combo-step-${i}`).className = i <= stage ? 'h-2 rounded-full bg-brand-600 transition-all' : 'h-2 rounded-full bg-slate-200 transition-all';
+            });
+
+            if (stage === 1) {
+                document.getElementById('combo-stage-label').textContent = '階段 1 / 3：5 分鐘法條翻牌暖身';
+                comboS1Sec = 300;
+                comboCardIdx = 0;
+                renderComboCard();
+                comboS1Interval = setInterval(() => {
+                    comboS1Sec--;
+                    if (comboS1Sec <= 0) {
+                        enterComboStage(2);
+                        return;
+                    }
+                    const m = String(Math.floor(comboS1Sec / 60)).padStart(2, '0');
+                    const s = String(comboS1Sec % 60).padStart(2, '0');
+                    document.getElementById('combo-s1-timer').textContent = `${m}:${s}`;
+                    document.getElementById('combo-s1-bar').style.width = `${(comboS1Sec / 300) * 100}%`;
+                }, 1000);
+            } else if (stage === 2) {
+                document.getElementById('combo-stage-label').textContent = '階段 2 / 3：10 題限時選擇題';
+                comboQs = [...quizBank].sort(() => Math.random() - 0.5).slice(0, 10);
+                comboQIdx = 0;
+                comboStreak = 0;
+                document.getElementById('combo-streak').textContent = 0;
+                initComboStage2Timer();
+                renderComboQuestion();
+            } else if (stage === 3) {
+                document.getElementById('combo-stage-label').textContent = '階段 3 / 3：1 題申論列架構';
+                comboEssay = essayBank[Math.floor(Math.random() * essayBank.length)];
+                document.getElementById('combo-e-subject').textContent = comboEssay.subject;
+                document.getElementById('combo-e-title').textContent = comboEssay.title;
+                document.getElementById('combo-e-prompt').textContent = comboEssay.prompt;
+                const draft = state.essayDrafts[comboEssay.id] || { issue: '', law: '', conclusion: '' };
+                document.getElementById('combo-e-issue').value = draft.issue;
+                document.getElementById('combo-e-law').value = draft.law;
+                document.getElementById('combo-e-conclusion').value = draft.conclusion;
+                document.getElementById('combo-e-ref-box').textContent = comboEssay.ref;
+                document.getElementById('combo-e-ref-box').classList.add('hidden');
+            }
+        }
+
+        function renderComboCard() {
+            const c = flashcardsBank[comboCardIdx];
+            if (comboCardFlipped) {
+                document.getElementById('combo-fc-inner').classList.remove('rotate-y-180');
+                comboCardFlipped = false;
+            }
+            document.getElementById('combo-fc-tag').textContent = c.tag;
+            document.getElementById('combo-fc-idx').textContent = `${comboCardIdx + 1} / ${flashcardsBank.length}`;
+            document.getElementById('combo-fc-title').textContent = c.title;
+            document.getElementById('combo-fc-sub').textContent = c.sub;
+            document.getElementById('combo-fc-back-title').textContent = c.title;
+            document.getElementById('combo-fc-desc').textContent = c.desc;
+            document.getElementById('combo-fc-tip').textContent = c.tip;
+        }
+
+        function flipComboCard() {
+            comboCardFlipped = !comboCardFlipped;
+            document.getElementById('combo-fc-inner').classList.toggle('rotate-y-180', comboCardFlipped);
+            playSound('flip');
+        }
+
+        function markComboCard(mastered) {
+            const c = flashcardsBank[comboCardIdx];
+            state.fcStatus[c.id] = mastered ? 'mastered' : 'review';
+            saveState();
+            playSound(mastered ? 'correct' : 'flip');
+            comboCardIdx = (comboCardIdx + 1) % flashcardsBank.length;
+            renderComboCard();
+        }
+
+        function changeComboTimerMode() {
+            initComboStage2Timer();
+        }
+
+        function initComboStage2Timer() {
+            clearInterval(comboS2Interval);
+            const mode = document.getElementById('combo-timer-mode').value;
+            comboS2Max = mode === 'perQ' ? 30 : 300;
+            comboS2Sec = comboS2Max;
+            updateComboS2Bar();
+            comboS2Interval = setInterval(() => {
+                comboS2Sec--;
+                updateComboS2Bar();
+                if (comboS2Sec <= 0) {
+                    clearInterval(comboS2Interval);
+                    if (mode === 'total') {
+                        enterComboStage(3);
+                    } else if (!comboAnswered) {
+                        handleComboAnswer(-1); // 逾時
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateComboS2Bar() {
+            const mode = document.getElementById('combo-timer-mode').value;
+            const txt = mode === 'perQ' ? `${comboS2Sec}s` : `${Math.floor(comboS2Sec/60)}:${String(comboS2Sec%60).padStart(2,'0')}`;
+            document.getElementById('combo-s2-timer').textContent = txt;
+            const pct = Math.max(0, (comboS2Sec / comboS2Max) * 100);
+            const bar = document.getElementById('combo-s2-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = pct > 40 ? 'bg-emerald-500 h-2.5 transition-all duration-300' : (pct > 20 ? 'bg-amber-500 h-2.5 transition-all duration-300' : 'bg-rose-500 h-2.5 transition-all duration-300');
+        }
+
+        function renderComboQuestion() {
+            comboAnswered = false;
+            const q = comboQs[comboQIdx];
+            document.getElementById('combo-q-progress').textContent = `${comboQIdx + 1} / ${comboQs.length}`;
+            const letters = ['A', 'B', 'C', 'D'];
+            document.getElementById('combo-q-card').innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">${q.subject}</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">${q.question}</h3>
+                <div class="space-y-2.5">
+                    ${q.options.map((opt, idx) => `
+                        <button onclick="handleComboAnswer(${idx})" id="combo-opt-${idx}" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-brand-400 hover:bg-brand-50/40 transition-all flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                            <span class="text-sm text-slate-700">${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="combo-q-feedback" class="hidden"></div>
+            `;
+        }
+
+        function handleComboAnswer(selectedIdx) {
+            if (comboAnswered) return;
+            comboAnswered = true;
+            const mode = document.getElementById('combo-timer-mode').value;
+            if (mode === 'perQ') clearInterval(comboS2Interval);
+
+            const q = comboQs[comboQIdx];
+            const isCorrect = selectedIdx === q.answer;
+            recordQuizAnswer(q.id, selectedIdx, isCorrect);
+
+            if (isCorrect) {
+                comboStreak++;
+                playSound('correct');
+                triggerStreakToast(state.streak);
+            } else {
+                comboStreak = 0;
+                playSound('wrong');
+            }
+            document.getElementById('combo-streak').textContent = comboStreak;
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`combo-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-900 font-medium flex items-start gap-3 pop-bounce';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border border-rose-400 bg-rose-50 text-rose-900 flex items-start gap-3 animate-shake';
+                } else {
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border border-slate-100 bg-slate-50 text-slate-400 flex items-start gap-3';
+                }
+            });
+
+            const fb = document.getElementById('combo-q-feedback');
+            fb.className = `p-4 rounded-xl border text-sm fade-in ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}`;
+            fb.innerHTML = `
+                <p class="font-bold mb-1">${isCorrect ? '答對了！連擊 +1' : (selectedIdx === -1 ? '時間到！已收入錯題本' : `答錯囉（正解：${letters[q.answer]}），已收入錯題本`)}</p>
+                <p class="text-slate-700 text-xs sm:text-sm">${q.exp}</p>
+                <button onclick="nextComboQuestion()" class="mt-3 w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm">
+                    ${comboQIdx + 1 < comboQs.length ? '下一題 →' : '進入階段 3：申論列架構 →'}
+                </button>
+            `;
+            fb.classList.remove('hidden');
+        }
+
+        function nextComboQuestion() {
+            comboQIdx++;
+            if (comboQIdx < comboQs.length) {
+                if (document.getElementById('combo-timer-mode').value === 'perQ') initComboStage2Timer();
+                renderComboQuestion();
+            } else {
+                enterComboStage(3);
+            }
+        }
+
+        function copyComboEssayToLine() {
+            const issue = document.getElementById('combo-e-issue').value.trim();
+            const law = document.getElementById('combo-e-law').value.trim();
+            const conc = document.getElementById('combo-e-conclusion').value.trim();
+            state.essayDrafts[comboEssay.id] = { issue, law, conclusion: conc };
+            saveState();
+
+            const text = `【保險經紀人申論列架構練習】\n科目：${comboEssay.subject}\n題目：${comboEssay.prompt}\n\n1. 爭點：${issue || '（未填寫）'}\n2. 相關法條：${law || '（未填寫）'}\n3. 結論/理由：${conc || '（未填寫）'}\n\n麻煩幫我用 AI 依國考閱卷標準批改喔！`;
+            copyToClipboard(text, '已複製！請直接打開 LINE 貼上給老公批改。');
+        }
+
+        function toggleComboEssayRef() {
+            document.getElementById('combo-e-ref-box').classList.toggle('hidden');
+        }
+
+        function finishComboMode() {
+            playSound('complete');
+            showModal('🎉 今日混合衝刺完成！', '翻牌暖身、10 題限時選擇與申論架構全都達成囉！保持這個節奏，上榜指日可待！', () => switchTab('dashboard'));
+        }
+
+        // ==========================================
+        // 8. 一般題庫練習
+        // ==========================================
+        let currentQuizFilter = 'ALL';
+        let displayedQuizList = [...quizBank];
+
+        function recordQuizAnswer(qId, selected, isCorrect) {
+            state.quizHistory[qId] = { selected, correct: isCorrect };
+            if (isCorrect) {
+                state.streak++;
+                if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+                state.wrongIds = state.wrongIds.filter(id => id !== qId);
+            } else {
+                state.streak = 0;
+                if (!state.wrongIds.includes(qId)) state.wrongIds.push(qId);
+            }
+            saveState();
+        }
+
+        function filterQuiz(filter) {
+            currentQuizFilter = filter;
+            document.querySelectorAll('.quiz-filter-btn').forEach(b => {
+                const active = b.dataset.filter === filter;
+                if (b.dataset.filter === 'WRONG') {
+                    b.className = active
+                        ? 'quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white shadow-sm'
+                        : 'quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 border border-rose-200 text-rose-600';
+                } else {
+                    b.className = active
+                        ? 'quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm'
+                        : 'quiz-filter-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-600';
+                }
+            });
+            displayedQuizList = filter === 'ALL' ? [...quizBank] : (filter === 'WRONG' ? quizBank.filter(q => state.wrongIds.includes(q.id)) : quizBank.filter(q => q.subject === filter));
+            renderQuizList();
+        }
+
+        function shuffleQuiz() {
+            displayedQuizList.sort(() => Math.random() - 0.5);
+            renderQuizList();
+        }
+
+        function answerMainQuiz(qId, idx) {
+            const q = quizBank.find(i => i.id === qId);
+            const isCorrect = idx === q.answer;
+            recordQuizAnswer(qId, idx, isCorrect);
+            playSound(isCorrect ? 'correct' : 'wrong');
+            if (isCorrect) triggerStreakToast(state.streak);
+            renderQuizList();
+        }
+
+        function retryMainQuiz(qId) {
+            delete state.quizHistory[qId];
+            saveState();
+            renderQuizList();
+        }
+
+        function renderQuizList() {
+            const box = document.getElementById('quiz-list');
+            if (displayedQuizList.length === 0) {
+                box.innerHTML = `<div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-500 font-medium">🎉 目前沒有錯題紀錄！</div>`;
+                return;
+            }
+            const letters = ['A', 'B', 'C', 'D'];
+            box.innerHTML = displayedQuizList.map((q, i) => {
+                const hist = state.quizHistory[q.id];
+                const done = !!hist;
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-bold">${q.subject}</span>
+                            ${state.wrongIds.includes(q.id) ? '<span class="text-[11px] font-bold text-rose-500"><i class="fa-solid fa-book-medical mr-1"></i>錯題本</span>' : ''}
+                        </div>
+                        <h3 class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">${i+1}. ${q.question}</h3>
+                        <div class="space-y-2">
+                            ${q.options.map((opt, idx) => {
+                                let cls = 'border-slate-200 hover:border-brand-400 text-slate-700';
+                                if (done) {
+                                    if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                                    else if (idx === hist.selected && !hist.correct) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                                    else cls = 'border-slate-100 bg-slate-50 text-slate-400';
+                                }
+                                return `<button ${done ? 'disabled' : `onclick="answerMainQuiz('${q.id}', ${idx})"`} class="w-full text-left p-3 rounded-xl border transition-all flex items-start gap-2.5 text-sm ${cls}"><span class="font-bold">${letters[idx]}.</span><span>${opt}</span></button>`;
+                            }).join('')}
+                        </div>
+                        ${done ? `
+                            <div class="p-3.5 rounded-xl text-xs sm:text-sm ${hist.correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'}">
+                                <div class="flex justify-between font-bold mb-1">
+                                    <span>${hist.correct ? '答對了！' : `答錯囉（正解：${letters[q.answer]}）`}</span>
+                                    <button onclick="retryMainQuiz('${q.id}')" class="underline text-slate-600">重做</button>
+                                </div>
+                                <p class="text-slate-700">${q.exp}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 9. 一般記憶卡
+        // ==========================================
+        let mainFcIdx = 0, mainFcFlipped = false;
+
+        function renderMainCard() {
+            const c = flashcardsBank[mainFcIdx];
+            if (mainFcFlipped) {
+                document.getElementById('fc-main-inner').classList.remove('rotate-y-180');
+                mainFcFlipped = false;
+            }
+            document.getElementById('fc-main-tag').textContent = c.tag;
+            document.getElementById('fc-main-title').textContent = c.title;
+            document.getElementById('fc-main-sub').textContent = c.sub;
+            document.getElementById('fc-main-back-title').textContent = c.title;
+            document.getElementById('fc-main-desc').textContent = c.desc;
+            document.getElementById('fc-main-tip').textContent = c.tip;
+
+            const st = state.fcStatus[c.id];
+            const b = document.getElementById('fc-main-status');
+            b.textContent = st === 'mastered' ? '已熟記' : (st === 'review' ? '再看一次' : '待學習');
+            b.className = st === 'mastered' ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700' : (st === 'review' ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700' : 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500');
+
+            document.getElementById('fc-grid').innerHTML = flashcardsBank.map((item, i) => {
+                const s = state.fcStatus[item.id];
+                const bg = s === 'mastered' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : (s === 'review' ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-slate-200 text-slate-600');
+                return `<button onclick="mainFcIdx=${i};renderMainCard();" class="p-2 rounded-xl border text-xs truncate ${bg} ${i === mainFcIdx ? 'ring-2 ring-brand-500 font-bold' : ''}">${item.title}</button>`;
+            }).join('');
+        }
+
+        function flipMainCard() {
+            mainFcFlipped = !mainFcFlipped;
+            document.getElementById('fc-main-inner').classList.toggle('rotate-y-180', mainFcFlipped);
+            playSound('flip');
+        }
+
+        function moveMainCard(dir) {
+            mainFcIdx = (mainFcIdx + dir + flashcardsBank.length) % flashcardsBank.length;
+            renderMainCard();
+        }
+
+        function markMainCard(mastered) {
+            state.fcStatus[flashcardsBank[mainFcIdx].id] = mastered ? 'mastered' : 'review';
+            saveState();
+            playSound(mastered ? 'correct' : 'flip');
+            renderMainCard();
+        }
+
+        // ==========================================
+        // 10. 申論架構庫
+        // ==========================================
+        function renderEssayLibrary() {
+            document.getElementById('essay-library-list').innerHTML = essayBank.map(es => {
+                const d = state.essayDrafts[es.id] || { issue: '', law: '', conclusion: '' };
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">${es.subject}</span>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-800">${es.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">${es.prompt}</p>
+                        <div class="space-y-2">
+                            <input id="es-issue-${es.id}" value="${d.issue.replace(/"/g, '&quot;')}" oninput="saveEssayDraft('${es.id}')" placeholder="1. 核心爭點..." class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
+                            <input id="es-law-${es.id}" value="${d.law.replace(/"/g, '&quot;')}" oninput="saveEssayDraft('${es.id}')" placeholder="2. 相關法條條號..." class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
+                            <textarea id="es-conc-${es.id}" rows="2" oninput="saveEssayDraft('${es.id}')" placeholder="3. 結論與關鍵理由..." class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">${d.conclusion}</textarea>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="copyLibEssay('${es.id}')" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-line text-base"></i> 一鍵複製給老公改
+                            </button>
+                            <button onclick="document.getElementById('es-ref-${es.id}').classList.toggle('hidden')" class="py-2.5 px-4 rounded-xl bg-brand-50 text-brand-700 text-xs sm:text-sm font-bold">參考架構</button>
+                        </div>
+                        <div id="es-ref-${es.id}" class="hidden p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs sm:text-sm text-slate-700 whitespace-pre-line">${es.ref}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveEssayDraft(id) {
+            state.essayDrafts[id] = {
+                issue: document.getElementById(`es-issue-${id}`).value,
+                law: document.getElementById(`es-law-${id}`).value,
+                conclusion: document.getElementById(`es-conc-${id}`).value
+            };
+            saveState();
+        }
+
+        function copyLibEssay(id) {
+            const es = essayBank.find(i => i.id === id);
+            const d = state.essayDrafts[id] || { issue: '', law: '', conclusion: '' };
+            const txt = `【保險經紀人申論列架構練習】\n科目：${es.subject}\n題目：${es.prompt}\n\n1. 爭點：${d.issue || '（未填寫）'}\n2. 法條：${d.law || '（未填寫）'}\n3. 結論/理由：${d.conclusion || '（未填寫）'}\n\n麻煩幫我用 AI 批改！`;
+            copyToClipboard(txt, '已複製！請直接打開 LINE 貼上。');
+        }
+
+        // ==========================================
+        // 11. 工具函式：複製、匯出匯入、Modal
+        // ==========================================
+        function copyToClipboard(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                playSound('correct');
+                showModal('複製成功', successMsg);
+            } catch (e) {
+                showModal('複製失敗', '請手動選取內容複製。');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function exportBackupJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `保險經紀人考照備份_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    state = { ...state, ...imported };
+                    saveState();
+                    renderQuizList();
+                    renderMainCard();
+                    renderEssayLibrary();
+                    updateSoundUI();
+                    showModal('匯入成功', '學習進度與錯題本已成功還原！');
+                } catch (err) {
+                    showModal('匯入失敗', '檔案格式錯誤，請確認為本網站匯出的 JSON 備份檔。');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function confirmResetAll() {
+            showModal('重置所有紀錄？', '這將清除所有作答歷史、錯題本、連擊數與記憶卡狀態，確定要重置嗎？', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                state = { soundOn: true, streak: 0, maxStreak: 0, quizHistory: {}, wrongIds: [], fcStatus: {}, essayDrafts: {}, pomoMinutes: 25 };
+                saveState();
+                renderQuizList();
+                renderMainCard();
+                renderEssayLibrary();
+                updateSoundUI();
+            }, true);
+        }
+
+        function showModal(title, msg, onOk = null, showCancel = false) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-msg').textContent = msg;
+            document.getElementById('modal-cancel').classList.toggle('hidden', !showCancel);
+            document.getElementById('modal-ok').onclick = () => {
+                closeModal();
+                if (onOk) onOk();
+            };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateSoundUI();
+            setPomodoroMode(state.pomoMinutes || 25);
+            updateAllStats();
+            renderQuizList();
+            renderMainCard();
+            renderEssayLibrary();
+        });
+    </script>
+</body>
+</html>
